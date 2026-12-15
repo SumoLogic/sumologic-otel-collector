@@ -4,48 +4,21 @@ receivers:
     start_at: end
 
 processors:
-  filter/empty:
-    logs:
-      include:
-        match_type: regexp
+  filter/empty: {}
   filter/record_include:
-    logs:
-      include:
-        match_type: regexp
-        record_attributes:
-          - key: host.name
-            value: "(host1|mycustomhost2)"
+    log_conditions:
+      - 'not IsMatch(log.attributes["host.name"], "(host1|mycustomhost2)")'
   filter/record_exclude:
-    logs:
-      exclude:
-        match_type: regexp
-        record_attributes:
-          - key: host.name
-            value: banned_host_.*
+    log_conditions:
+      - 'IsMatch(log.attributes["host.name"], "banned_host_.*")'
   filter/record_includeexclude:
-    logs:
-      include:
-        match_type: regexp
-        record_attributes:
-          - key: should_include
-            value: "(true|probably_true)"
-      exclude:
-        match_type: regexp
-        record_attributes:
-          - key: should_exclude
-            value: "(probably_false|false)"
+    log_conditions:
+      - 'not IsMatch(log.attributes["should_include"], "(true|probably_true)")'
+      - 'IsMatch(log.attributes["should_exclude"], "(probably_false|false)")'
   filter/resource_includeexclude:
-    logs:
-      include:
-        match_type: regexp
-        resource_attributes:
-          - key: should_include
-            value: "(true|probably_true)"
-      exclude:
-        match_type: regexp
-        resource_attributes:
-          - key: should_exclude
-            value: "(probably_false|false)"
+    log_conditions:
+      - 'not IsMatch(resource.attributes["should_include"], "(true|probably_true)")'
+      - 'IsMatch(resource.attributes["should_exclude"], "(probably_false|false)")'
   logstransform/log_expr_includeexclude:
     operators:
       - type: filter
