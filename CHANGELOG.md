@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 <!-- towncrier release notes -->
 
+## [v0.167.0-sumo-0]
+
+### Released 2026-12-17
+
+### Changed
+
+- chore(deps): bump opentelemetry-collector [#2182], [#2187]
+
+[#2182]: https://github.com/SumoLogic/sumologic-otel-collector/pull/2182
+[#2187]: https://github.com/SumoLogic/sumologic-otel-collector/pull/2187
+[v0.167.0-sumo-0]: https://github.com/SumoLogic/sumologic-otel-collector/releases/v0.167.0-sumo-0
+
 ## [v0.165.0-sumo-0]
 
 ### Released 2026-11-10
