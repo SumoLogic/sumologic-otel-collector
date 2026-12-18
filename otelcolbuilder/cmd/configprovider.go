@@ -40,6 +40,7 @@ func UseCustomConfigProvider(params *otelcol.CollectorSettings) error {
 
 	gates := map[string]bool{
 		"domainControllers.autodiscovery": true,
+		"telemetry.newPipelineTelemetry":  false,
 	}
 
 	for id, enabled := range gates {
