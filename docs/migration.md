@@ -1321,10 +1321,13 @@ receivers:
 
 processors:
   filter/dockerstats:
-    metric_conditions:
-      ## Keep only metrics from containers matching "sumo-container-.*".
-      ## To filter them out instead, drop the "not".
-      - not IsMatch(resource.attributes["container.name"], "sumo-container-.*")
+    metrics:
+      ## To filter out, use "exclude" instead
+      include:
+        match_type: regexp
+        resource_attributes:
+          - key: container.name
+            value: sumo-container-.*
 
   sumologic/dockerstats:
     translate_docker_metrics: true
@@ -1380,10 +1383,13 @@ receivers:
 
 processors:
   filter:
-    metric_conditions:
-      ## Keep only metrics from containers matching "sumo-container-.*".
-      ## To filter them out instead, drop the "not".
-      - not IsMatch(resource.attributes["container.name"], "sumo-container-.*")
+    metrics:
+      ## To filter out, use "exclude" instead
+      include:
+        match_type: regexp
+        resource_attributes:
+          - key: container.name
+            value: sumo-container-.*
 ```
 
 You can also filter out containers by their image name through `excluded_images` option:
@@ -2287,26 +2293,36 @@ This section describes migration steps for [common parameters][common-parameters
 Like in case of Installed Collector's filters, you can `include` or `exclude` data.
 Below is an example of how to filter data.
 
-Filtering is configured with [OTTL][ottl] conditions (`log_conditions`, `metric_conditions`, `trace_conditions`).
-A record is __dropped__ when any of the conditions evaluates to true,
-so an `exclude` rule is written as the condition itself and an `include` rule is written as its negation (`not`).
-
 ```yaml
 processors:
   filter/bodies:
-    log_conditions:
-      ## Exclude logs that start with "unimportant-log-prefix"
-      - IsMatch(log.body, "^unimportant-log-prefix.*")
+    logs:
+      exclude:
+        match_type: regexp
 
-    metric_conditions:
-      ## Include only metrics that end with "_percentage"
-      - not IsMatch(metric.name, ".*_percentage$")
+        ## Exclude logs that start with "unimportant-log-prefix"
+        bodies:
+          - unimportant-log-prefix.*
 
-      ## Include only metrics that have a resource attribute "server.endpoint" with value "desired-endpoint"
-      - not IsMatch(resource.attributes["server.endpoint"], "desired-endpoint")
+    metrics:
+      include:
+        match_type: regexp
 
-      ## Exclude metrics that have names "dummy_metric" or "another_one"
-      - metric.name == "dummy_metric" or metric.name == "another_one"
+        ## Include metrics that end with "_percentage"
+        metric_names:
+          - .*_percentage
+
+        ## Include metrics that have a field "server.endpoint" with value "desired-endpoint"
+        resource_attributes:
+          - key: server.endpoint
+            value: desired-endpoint
+      exclude:
+        match_type: strict
+
+        ## Exclude metrics that have names "dummy_metric" or "another_one"
+        metric_names:
+          - dummy_metric
+          - another_one
 ```
 
 All possible options for filters can be found in the [Filter processor's documentation][filterprocessor].
@@ -2497,7 +2513,6 @@ Windows Active Directory Source is not supported by the OpenTelemetry Collector.
 [syslogreceiver]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/receiver/syslogreceiver
 [transformprocessor]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/processor/transformprocessor
 [filterprocessor]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/processor/filterprocessor
-[ottl]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/pkg/ottl
 [sumologicsyslog]: ../pkg/processor/sumologicsyslogprocessor/README.md
 [network-semantic-convention]: https://github.com/open-telemetry/semantic-conventions/blob/cee22ec91448808ebcfa53df689c800c7171c9e1/docs/general/attributes.md#other-network-attributes
 [sumologicextension]: https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/v0.167.0/extension/sumologicextension/README.md

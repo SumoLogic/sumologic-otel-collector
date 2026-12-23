@@ -11,59 +11,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Released 2026-12-17
 
-### Breaking Changes
-
-- **`filter` processor: legacy `include`/`exclude` configuration removed.**
-  Upstream v0.167.0 removed the deprecated options `logs.include`, `logs.exclude`, `metrics.include`, `metrics.exclude`,
-  `metrics.regexp` and `spans` ([opentelemetry-collector-contrib#47233](https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/47233)).
-  A config that still uses them fails at startup, for example:
-
-  ```text
-  'processors' error reading configuration for "filter/exclude_systemd_priority":
-  'logs' has invalid keys: exclude
-  ```
-
-  Migrate to OTTL conditions (`log_conditions`, `metric_conditions`, `trace_conditions`).
-  OTTL conditions drop a record when they evaluate to true, so `include` rules become negated conditions.
-  Semantics are preserved, including for records that lack the attribute.
-
-  | Before              | After                                         |
-  | ------------------- | --------------------------------------------- |
-  | `exclude`, `regexp` | `IsMatch(log.attributes["K"], "<regex>")`     |
-  | `exclude`, `strict` | `log.attributes["K"] == "<value>"`            |
-  | `include`, `regexp` | `not IsMatch(log.attributes["K"], "<regex>")` |
-  | `include`, `strict` | `log.attributes["K"] != "<value>"`            |
-
-  Use `resource.attributes["K"]` for resource attributes.
-  For metrics, use `metric_conditions` with the `metric.` / `datapoint.` / `resource.` prefixes.
-
-  Before:
-
-  ```yaml
-  filter/exclude_kubelet:
-    logs:
-      exclude:
-        match_type: strict
-        record_attributes:
-          - key: _SYSTEMD_UNIT
-            value: kubelet.service
-  ```
-
-  After:
-
-  ```yaml
-  filter/exclude_kubelet:
-    log_conditions:
-      - 'log.attributes["_SYSTEMD_UNIT"] == "kubelet.service"'
-  ```
-
-  This affects any config that defines a `filter` processor with the legacy options. [#2187]
-
-- **Server TLS: `ca_file` is now rejected, use `client_ca_file`.**
-  Receivers and extensions with a server `tls:` block no longer accept `ca_file`/`ca_pem` without `client_ca_file`.
-  Rename it if you want client certificates verified, or remove it.
-  Temporary workaround: `--feature-gates=-pkg.configtls.ValidateServerCAFile`. [#2187]
-
 ### Changed
 
 - chore(deps): bump opentelemetry-collector [#2182], [#2187]
